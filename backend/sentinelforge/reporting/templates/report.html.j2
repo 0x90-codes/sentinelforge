@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="SentinelForge {{ engine.version }}">
+<title>{{ target.name }} — SentinelForge Assessment</title>
+<style>
+  :root {
+    --bg: #06090f;
+    --panel: #0c131f;
+    --panel-2: #111a29;
+    --border: #1e2a3d;
+    --text: #dbe4f0;
+    --muted: #8798ad;
+    --cyan: #22d3ee;
+    --purple: #a78bfa;
+    --critical: #f43f5e;
+    --high: #fb923c;
+    --medium: #facc15;
+    --low: #38bdf8;
+    --info: #94a3b8;
+    --ok: #34d399;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .shell { max-width: 1100px; margin: 0 auto; padding: 40px 28px 80px; }
+  header.hero {
+    position: relative; overflow: hidden; border: 1px solid var(--border); border-radius: 18px;
+    background:
+      radial-gradient(900px 300px at 0% 0%, rgba(34,211,238,.13), transparent 60%),
+      radial-gradient(700px 300px at 100% 0%, rgba(167,139,250,.12), transparent 60%),
+      var(--panel);
+    padding: 34px 34px 28px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+  .mark { width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(34,211,238,.5); background: linear-gradient(135deg, rgba(34,211,238,.25), rgba(167,139,250,.25)); display: grid; place-items: center; color: var(--cyan); font-weight: 700; }
+  h1 { margin: 18px 0 6px; font-size: 32px; line-height: 1.2; letter-spacing: -.02em; }
+  .subtitle { color: var(--muted); margin: 0 0 22px; word-break: break-all; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .meta { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: rgba(6,9,15,.35); }
+  .meta .label { color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+  .meta .value { margin-top: 3px; font-size: 14px; word-break: break-word; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 26px 0; }
+  .stat { border: 1px solid var(--border); border-radius: 14px; padding: 16px; background: var(--panel); }
+  .stat .n { font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .stat .k { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; margin-top: 4px; }
+  .stat.critical .n { color: var(--critical); } .stat.high .n { color: var(--high); }
+  .stat.medium .n { color: var(--medium); } .stat.low .n { color: var(--low); }
+  .stat.info .n { color: var(--info); } .stat.score .n { color: var(--cyan); }
+  section { margin-top: 34px; }
+  h2 { font-size: 19px; letter-spacing: -.01em; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 16px; margin: 0; }
+  .card { border: 1px solid var(--border); border-radius: 14px; background: var(--panel); padding: 20px; }
+  .muted { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+  tbody tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border: 1px solid; }
+  .badge.critical { color: var(--critical); border-color: rgba(244,63,94,.45); background: rgba(244,63,94,.1); }
+  .badge.high { color: var(--high); border-color: rgba(251,146,60,.45); background: rgba(251,146,60,.1); }
+  .badge.medium { color: var(--medium); border-color: rgba(250,204,21,.4); background: rgba(250,204,21,.08); }
+  .badge.low { color: var(--low); border-color: rgba(56,189,248,.4); background: rgba(56,189,248,.08); }
+  .badge.info { color: var(--info); border-color: rgba(148,163,184,.4); background: rgba(148,163,184,.08); }
+  .finding { border: 1px solid var(--border); border-left: 3px solid var(--border); border-radius: 14px; background: var(--panel); margin-bottom: 18px; overflow: hidden; }
+  .finding.critical { border-left-color: var(--critical); } .finding.high { border-left-color: var(--high); }
+  .finding.medium { border-left-color: var(--medium); } .finding.low { border-left-color: var(--low); }
+  .finding.info { border-left-color: var(--info); }
+  .finding-head { padding: 18px 20px 12px; display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; }
+  .finding-body { padding: 0 20px 20px; }
+  .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 18px; margin: 12px 0 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .kv .k { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em; }
+  .kv .v { font-size: 12.5px; word-break: break-word; }
+  pre { margin: 8px 0 16px; padding: 14px 16px; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: #050810; color: #c9d6e8; font-size: 12px; line-height: 1.55; max-height: 420px; }
+  .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; margin: 14px 0 2px; }
+  .refs { margin: 6px 0 0; padding-left: 18px; }
+  .refs li { margin: 2px 0; font-size: 13px; overflow-wrap: anywhere; }
+  footer { margin-top: 46px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .toc a { border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; font-size: 12px; color: var(--text); background: rgba(6,9,15,.4); }
+  @media (max-width: 640px) {
+    .shell { padding: 22px 16px 60px; }
+    header.hero { padding: 24px 20px; }
+    h1 { font-size: 25px; }
+    .finding-head { flex-direction: column; }
+  }
+  @media print {
+    :root { --bg: #fff; --panel: #fff; --panel-2: #fff; --border: #d7dde6; --text: #111827; --muted: #4b5563; }
+    body { font-size: 12px; }
+    .shell { max-width: none; padding: 0; }
+    header.hero { background: #fff; }
+    .toc { display: none; }
+    .finding { break-inside: avoid; }
+    pre { max-height: none; white-space: pre-wrap; background: #f8fafc; color: #111827; }
+    a { color: #0f766e; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="hero">
+    <div class="brand"><span class="mark">S</span> SentinelForge · Security Assessment Report</div>
+    <h1>{{ assessment.name }}</h1>
+    <p class="subtitle">{{ target.name }} · {{ target.base_url }}</p>
+    <div class="meta-grid">
+      <div class="meta"><div class="label">Generated</div><div class="value">{{ generated_at }}</div></div>
+      <div class="meta"><div class="label">Status</div><div class="value">{{ assessment.status }}</div></div>
+      <div class="meta"><div class="label">Target type</div><div class="value">{{ target.kind }}</div></div>
+      <div class="meta"><div class="label">Assessment ID</div><div class="value">{{ assessment.id }}</div></div>
+    </div>
+    <nav class="toc">
+      <a href="#summary">Summary</a><a href="#scope">Scope</a><a href="#regression">Regression</a>
+      <a href="#findings">Findings</a><a href="#plugins">Plugins</a><a href="#endpoints">Endpoints</a><a href="#limitations">Limitations</a>
+    </nav>
+  </header>
+
+  <section id="summary">
+    <h2>Executive summary</h2>
+    <div class="grid">
+      <div class="stat critical"><div class="n">{{ summary.by_severity.critical }}</div><div class="k">Critical</div></div>
+      <div class="stat high"><div class="n">{{ summary.by_severity.high }}</div><div class="k">High</div></div>
+      <div class="stat medium"><div class="n">{{ summary.by_severity.medium }}</div><div class="k">Medium</div></div>
+      <div class="stat low"><div class="n">{{ summary.by_severity.low }}</div><div class="k">Low</div></div>
+      <div class="stat info"><div class="n">{{ summary.by_severity.info }}</div><div class="k">Informational</div></div>
+      <div class="stat score"><div class="n">{{ summary.risk_score }}</div><div class="k">Posture score</div></div>
+    </div>
+    <div class="card">
+      {% if summary.by_severity.critical or summary.by_severity.high %}
+      <p style="margin-top:0">This assessment identified <strong>{{ summary.by_severity.critical }} critical</strong> and
+      <strong>{{ summary.by_severity.high }} high</strong> severity findings that should be remediated first.
+      {{ summary.total }} findings were observed across {{ summary.endpoints }} inventoried endpoints.</p>
+      {% elif summary.total %}
+      <p style="margin-top:0">{{ summary.total }} findings were observed. No critical or high severity issues were
+      identified, but medium and lower severity findings should be reviewed against the application's threat model.</p>
+      {% else %}
+      <p style="margin-top:0">No findings were observed in the assessed scope. This reflects the coverage and bounds of
+      this assessment and does not prove the absence of vulnerabilities.</p>
+      {% endif %}
+      <p class="muted" style="margin-bottom:0">Confidence: {{ summary.by_verification.confirmed }} confirmed ·
+      {{ summary.by_verification.potential }} potential · {{ summary.by_verification.informational }} informational ·
+      {{ assessment.request_count }} HTTP requests · {{ summary.endpoints }} endpoints ·
+      {{ summary.technologies | join(", ") if summary.technologies else "no technology fingerprint" }}</p>
+    </div>
+  </section>
+
+  <section id="scope">
+    <h2>Authorization and scope</h2>
+    <div class="card">
+      <table>
+        <tbody>
+          <tr><th>Target</th><td>{{ target.name }} ({{ target.base_url }})</td></tr>
+          <tr><th>Target type</th><td>{{ target.kind }}{% if target.allowed_hosts %} · additional hosts: {{ target.allowed_hosts | join(", ") }}{% endif %}</td></tr>
+          <tr><th>Authorization reference</th><td>{{ authorization.reference or "Not recorded (lab target)" }}</td></tr>
+          <tr><th>Authorized by</th><td>{{ authorization.authorized_by or "—" }}</td></tr>
+          <tr><th>Confirmed</th><td>{{ "Yes" if authorization.confirmed else "No" }}</td></tr>
+          <tr><th>Methods</th><td>{{ scope.methods | join(", ") }} only</td></tr>
+          <tr><th>Assessment window</th><td>{{ assessment.started_at or "—" }} → {{ assessment.finished_at or "—" }}</td></tr>
+          {% if authorization.note %}<tr><th>Authorization note</th><td>{{ authorization.note }}</td></tr>{% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="regression">
+    <h2>Regression comparison</h2>
+    <div class="card">
+      {% if regression and regression.mode == "comparison" %}
+      <p style="margin-top:0">Compared with <strong>{{ regression.baseline_name }}</strong>
+      ({{ regression.baseline_id }}{% if regression.baseline_finished_at %}, {{ regression.baseline_finished_at }}{% endif %}).</p>
+      <div class="grid" style="margin:0 0 14px">
+        <div class="stat"><div class="n">{{ regression.counts.new }}</div><div class="k">New</div></div>
+        <div class="stat"><div class="n">{{ regression.counts.resolved }}</div><div class="k">Resolved</div></div>
+        <div class="stat"><div class="n">{{ regression.counts.recurring }}</div><div class="k">Recurring</div></div>
+        <div class="stat"><div class="n">{{ regression.counts.persisting }}</div><div class="k">Persisting</div></div>
+        <div class="stat"><div class="n">{{ regression.counts.changed }}</div><div class="k">Changed</div></div>
+      </div>
+      {% if regression.new or regression.recurring or regression.resolved %}
+      <table>
+        <thead><tr><th>Change</th><th>Finding</th><th>Severity</th></tr></thead>
+        <tbody>
+          {% for item in regression.new %}<tr><td>New</td><td>{{ item.title }}</td><td><span class="badge {{ item.severity }}">{{ item.severity }}</span></td></tr>{% endfor %}
+          {% for item in regression.recurring %}<tr><td>Recurring</td><td>{{ item.title }}</td><td><span class="badge {{ item.severity }}">{{ item.severity }}</span></td></tr>{% endfor %}
+          {% for item in regression.resolved %}<tr><td>Resolved</td><td>{{ item.title }}</td><td><span class="badge {{ item.severity }}">{{ item.severity }}</span></td></tr>{% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+      {% else %}
+      <p style="margin:0" class="muted">{{ regression.note if regression else "This is the first completed assessment for the target; no baseline exists." }}</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section id="findings">
+    <h2>Findings</h2>
+    {% if not findings %}<div class="card muted">No findings were observed.</div>{% endif %}
+    {% for finding in findings %}
+    <article class="finding {{ finding.severity }}" id="finding-{{ finding.id }}">
+      <div class="finding-head">
+        <h3>{{ loop.index }}. {{ finding.title }}</h3>
+        <span class="badge {{ finding.severity }}">{{ finding.severity }}</span>
+      </div>
+      <div class="finding-body">
+        <div class="kv">
+          <div><div class="k">Confidence</div><div class="v">{{ finding.confidence }}</div></div>
+          <div><div class="k">Verification</div><div class="v">{{ finding.verification }}</div></div>
+          <div><div class="k">Status</div><div class="v">{{ finding.status }}</div></div>
+          <div><div class="k">Category</div><div class="v">{{ finding.category }}</div></div>
+          <div><div class="k">Plugin</div><div class="v">{{ finding.plugin_id }}</div></div>
+          <div><div class="k">Times observed</div><div class="v">{{ finding.seen_count }}</div></div>
+          <div><div class="k">First observed</div><div class="v">{{ finding.first_seen }}</div></div>
+          <div><div class="k">Last observed</div><div class="v">{{ finding.last_seen }}</div></div>
+        </div>
+        <p style="margin:0 0 10px">{{ finding.description }}</p>
+        <div class="label">Endpoint</div>
+        <div style="word-break:break-all"><code>{{ finding.endpoint }}</code></div>
+        <div class="label">Evidence</div>
+        <pre>{{ finding.evidence | pretty_json }}</pre>
+        <div class="label">Reproduction</div>
+        <pre>{{ finding.reproduction }}</pre>
+        <div class="label">Remediation</div>
+        <p style="margin:4px 0 0">{{ finding.remediation }}</p>
+        {% if finding.references %}
+        <div class="label">References</div>
+        <ul class="refs">{% for reference in finding.references %}<li><a href="{{ reference }}" rel="noreferrer noopener">{{ reference }}</a></li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+
+  <section id="plugins">
+    <h2>Plugin execution</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Plugin</th><th>Version</th><th>Status</th><th>Findings</th><th>Requests</th><th>Duration</th></tr></thead>
+        <tbody>
+          {% for plugin in plugins %}
+          <tr><td>{{ plugin.plugin_id }}</td><td>{{ plugin.version }}</td><td>{{ plugin.status }}</td><td>{{ plugin.findings }}</td><td>{{ plugin.requests }}</td><td>{{ plugin.duration_ms if plugin.duration_ms is not none else "—" }} ms</td></tr>
+          {% if plugin.notes %}<tr><td colspan="6" class="muted" style="padding-top:0">{{ plugin.notes | join("; ") }}</td></tr>{% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="endpoints">
+    <h2>Endpoint inventory</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Path</th><th>Status</th><th>Type</th><th>Size</th><th>Depth</th></tr></thead>
+        <tbody>
+          {% for endpoint in endpoints %}
+          <tr><td><code>{{ endpoint.path }}</code></td><td>{{ endpoint.status_code if endpoint.status_code is not none else "—" }}</td><td>{{ endpoint.content_type or "—" }}</td><td>{{ endpoint.content_length if endpoint.content_length is not none else "—" }}</td><td>{{ endpoint.depth }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="limitations">
+    <h2>Limitations</h2>
+    <div class="card">
+      <ul style="margin:0; padding-left:20px">
+        {% for limitation in limitations %}<li style="margin:6px 0" class="muted">{{ limitation }}</li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    {{ disclaimer }}<br>
+    Generated by {{ engine.name }} {{ engine.version }} · Report schema {{ report_version }} · {{ generated_at }}
+  </footer>
+</div>
+</body>
+</html>

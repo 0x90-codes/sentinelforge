@@ -1,0 +1,166 @@
+# SentinelForge Security Assessment
+
+**Assessment:** {{ assessment.name }}
+**Target:** {{ target.name }} — {{ target.base_url }}
+**Generated:** {{ generated_at }}
+**Engine:** {{ engine.name }} {{ engine.version }} · Report schema {{ report_version }}
+
+---
+
+## Executive summary
+
+{% if summary.by_severity.critical or summary.by_severity.high %}
+This assessment identified **{{ summary.by_severity.critical }} critical** and **{{ summary.by_severity.high }} high** severity findings that should be prioritised for remediation. A total of {{ summary.total }} findings were observed across {{ summary.endpoints }} inventoried endpoints.
+{% elif summary.total %}
+This assessment identified {{ summary.total }} findings. No critical or high severity issues were observed, but medium and lower severity findings should be reviewed against the application's threat model.
+{% else %}
+No findings were observed in the assessed scope. This does not prove the absence of vulnerabilities; it reflects the coverage and bounds of this assessment.
+{% endif %}
+
+| Severity | Count |
+| --- | ---: |
+| Critical | {{ summary.by_severity.critical }} |
+| High | {{ summary.by_severity.high }} |
+| Medium | {{ summary.by_severity.medium }} |
+| Low | {{ summary.by_severity.low }} |
+| Informational | {{ summary.by_severity.info }} |
+| **Total** | **{{ summary.total }}** |
+
+Confidence: {{ summary.by_verification.confirmed }} confirmed · {{ summary.by_verification.potential }} potential · {{ summary.by_verification.informational }} informational. Posture score: **{{ summary.risk_score }}/100** (higher indicates more severe open observations).
+
+## Assessment details
+
+| Field | Value |
+| --- | --- |
+| Assessment ID | `{{ assessment.id }}` |
+| Status | {{ assessment.status }} |
+| Profile | {{ assessment.profile }} |
+| Started | {{ assessment.started_at or "—" }} |
+| Completed | {{ assessment.finished_at or "—" }} |
+| HTTP requests | {{ assessment.request_count }} |
+| Pages analysed | {{ summary.pages or "—" }} |
+| Duration | {{ summary.duration_ms or "—" }} ms |
+| Technologies | {{ summary.technologies | join(", ") if summary.technologies else "Not identified" }} |
+
+## Authorization and scope
+
+| Field | Value |
+| --- | --- |
+| Target type | {{ target.kind }} |
+| Authorization reference | {{ authorization.reference or "Not recorded (lab target)" }} |
+| Authorized by | {{ authorization.authorized_by or "—" }} |
+| Confirmed | {{ "Yes" if authorization.confirmed else "No" }} |
+| Additional allowed hosts | {{ target.allowed_hosts | join(", ") if target.allowed_hosts else "None" }} |
+| Methods used | {{ scope.methods | join(", ") }} |
+
+{% if authorization.note %}
+Authorization note: {{ authorization.note }}
+{% endif %}
+
+## Regression comparison
+
+{% if regression and regression.mode == "comparison" %}
+Compared against **{{ regression.baseline_name }}** ({{ regression.baseline_id }}).
+
+| Change | Count |
+| --- | ---: |
+| New | {{ regression.counts.new }} |
+| Resolved | {{ regression.counts.resolved }} |
+| Recurring | {{ regression.counts.recurring }} |
+| Persisting | {{ regression.counts.persisting }} |
+| Changed | {{ regression.counts.changed }} |
+
+{% if regression.new %}
+**New since baseline:** {% for item in regression.new %}{{ item.title }}{% if not loop.last %}; {% endif %}{% endfor %}
+{% endif %}
+{% if regression.recurring %}
+**Recurring findings:** {% for item in regression.recurring %}{{ item.title }}{% if not loop.last %}; {% endif %}{% endfor %}
+{% endif %}
+{% if regression.resolved %}
+**Resolved since baseline:** {% for item in regression.resolved %}{{ item.title }}{% if not loop.last %}; {% endif %}{% endfor %}
+{% endif %}
+{% else %}
+{{ regression.note if regression else "This is the first completed assessment for the target; no baseline exists." }}
+{% endif %}
+
+## Findings
+
+{% if not findings %}
+No findings were observed.
+{% endif %}
+{% for finding in findings %}
+### {{ loop.index }}. {{ finding.title }}
+
+| Field | Value |
+| --- | --- |
+| Severity | **{{ finding.severity | upper }}** |
+| Confidence | {{ finding.confidence }} |
+| Verification | {{ finding.verification }} |
+| Status | {{ finding.status }} |
+| Category | {{ finding.category }} |
+| Plugin | {{ finding.plugin_id }} |
+| Endpoint | `{{ finding.endpoint }}` |
+| Finding ID | `{{ finding.id }}` |
+| First observed | {{ finding.first_seen }} |
+| Last observed | {{ finding.last_seen }} |
+| Times observed | {{ finding.seen_count }} |
+
+{{ finding.description }}
+
+**Evidence**
+
+``````json
+{{ finding.evidence | pretty_json }}
+``````
+
+**Reproduction**
+
+``````bash
+{{ finding.reproduction }}
+``````
+
+**Remediation**
+
+{{ finding.remediation }}
+
+{% if finding.references %}
+**References**
+
+{% for reference in finding.references %}- {{ reference }}
+{% endfor %}
+{% endif %}
+
+---
+
+{% endfor %}
+
+## Plugin execution
+
+| Plugin | Version | Status | Findings | Requests | Duration (ms) |
+| --- | --- | --- | ---: | ---: | ---: |
+{% for plugin in plugins -%}
+| {{ plugin.plugin_id }} | {{ plugin.version }} | {{ plugin.status }} | {{ plugin.findings }} | {{ plugin.requests }} | {{ plugin.duration_ms if plugin.duration_ms is not none else "—" }} |
+{% endfor %}
+
+{% for plugin in plugins if plugin.notes %}
+**{{ plugin.plugin_id }} notes:** {{ plugin.notes | join("; ") }}
+{% endfor %}
+
+## Endpoint inventory
+
+| Endpoint | Status | Type | Size | Depth |
+| --- | ---: | --- | ---: | ---: |
+{% for endpoint in endpoints -%}
+| `{{ endpoint.path }}` | {{ endpoint.status_code if endpoint.status_code is not none else "—" }} | {{ endpoint.content_type or "—" }} | {{ endpoint.content_length if endpoint.content_length is not none else "—" }} | {{ endpoint.depth }} |
+{% endfor %}
+
+## Limitations
+
+{% for limitation in limitations %}- {{ limitation }}
+{% endfor %}
+
+---
+
+{{ disclaimer }}
+
+Generated by {{ engine.name }} {{ engine.version }} at {{ generated_at }}.

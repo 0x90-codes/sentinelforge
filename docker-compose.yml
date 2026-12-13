@@ -1,0 +1,33 @@
+services:
+  sentinelforge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sentinelforge:1.0.0
+    container_name: sentinelforge
+    restart: unless-stopped
+    ports:
+      # Bind to loopback by default. Put an authenticating reverse proxy in front
+      # before exposing the dashboard on a network interface.
+      - "127.0.0.1:8000:8000"
+    environment:
+      SENTINELFORGE_API_TOKEN: ${SENTINELFORGE_API_TOKEN:-}
+      SENTINELFORGE_REQUESTS_PER_SECOND: ${SENTINELFORGE_REQUESTS_PER_SECOND:-4}
+      SENTINELFORGE_MAX_REQUESTS_PER_ASSESSMENT: ${SENTINELFORGE_MAX_REQUESTS_PER_ASSESSMENT:-250}
+      SENTINELFORGE_ALLOW_PRIVATE_TARGETS: ${SENTINELFORGE_ALLOW_PRIVATE_TARGETS:-true}
+      SENTINELFORGE_OSV_ENABLED: ${SENTINELFORGE_OSV_ENABLED:-false}
+    volumes:
+      - sentinelforge-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=4)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  sentinelforge-data:

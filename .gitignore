@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
+
+# Runtime data
+backend/data/
+backend/dist/
+data/*.db
+data/*.db-*
+data/reports/
+*.sqlite3
+*.sqlite3-journal
+.env
+!.env.example
+
+# Scheduled scan artefacts / local scratch
+/tmp/
+*.log
+.DS_Store
+
+# Playwright
+.playwright/
+test-results/
