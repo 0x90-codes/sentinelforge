@@ -172,7 +172,7 @@ examples.
 
 ```bash
 cd backend
-uv sync --frozen
+uv sync --frozen --extra dev
 uv run ruff check sentinelforge tests
 uv run mypy sentinelforge
 uv run pytest --cov=sentinelforge

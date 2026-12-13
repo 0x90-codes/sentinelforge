@@ -7,7 +7,7 @@ Thanks for improving SentinelForge. Please keep changes focused, tested and safe
 ```bash
 # Backend
 cd backend
-uv sync --frozen
+uv sync --frozen --extra dev
 
 # Dashboard
 cd ../frontend

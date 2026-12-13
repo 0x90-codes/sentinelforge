@@ -8,7 +8,7 @@ lifecycle, regression diffing and report rendering all run for real.
 
 ```bash
 cd backend
-uv sync --frozen
+uv sync --frozen --extra dev
 uv run ruff check sentinelforge tests
 uv run mypy sentinelforge
 uv run pytest -q
